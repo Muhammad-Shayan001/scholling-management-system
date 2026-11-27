@@ -4,7 +4,7 @@ import { Metadata } from 'next';
 import { OrganizationsList } from './organizations-list';
 
 export const metadata: Metadata = {
-  title: 'Manage Organizations | SKOLIC ENTERPRISE',
+  title: 'Manage Organizations | Scholling System ENTERPRISE',
   description: 'Create and manage school organizations',
 };
 
@@ -40,7 +40,7 @@ export default async function OrganizationsPage() {
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-8">
               <a href="/super-admin" className="text-xl font-bold text-gray-900">
-                SKOLIC ENTERPRISE
+                Scholling System ENTERPRISE
               </a>
               <nav className="flex gap-4">
                 <a

@@ -4,11 +4,11 @@ import { createClient } from '@/lib/supabase/server';
 import { FinancialReportsPage } from './reports-page';
 
 export const metadata: Metadata = {
-  title: 'Financial Reports | SKOLIC ENTERPRISE',
+  title: 'Financial Reports | Scholling System ENTERPRISE',
   description: 'Organization-wide revenue and collection analytics',
 };
 
-export default async function FinancialReportsPage() {
+export default async function FinancialReportsPageWrapper() {
   const supabase = await createClient();
 
   const { data: { user } } = await supabase.auth.getUser();

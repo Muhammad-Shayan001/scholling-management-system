@@ -4,7 +4,7 @@ import { Metadata } from 'next';
 import { CampusesList } from './campuses-list';
 
 export const metadata: Metadata = {
-  title: 'Campuses | SKOLIC ENTERPRISE',
+  title: 'Campuses | Scholling System ENTERPRISE',
   description: 'Manage organization campuses',
 };
 
@@ -41,7 +41,7 @@ export default async function CampusesPage() {
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-8">
               <a href="/admin" className="text-xl font-bold text-gray-900">
-                SKOLIC ENTERPRISE
+                Scholling System ENTERPRISE
               </a>
               <nav className="flex gap-4">
                 <a

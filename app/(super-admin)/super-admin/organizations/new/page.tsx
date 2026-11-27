@@ -4,7 +4,7 @@ import { Metadata } from 'next';
 import { CreateOrganizationForm } from './create-organization-form';
 
 export const metadata: Metadata = {
-  title: 'Create Organization | SKOLIC ENTERPRISE',
+  title: 'Create Organization | Scholling System ENTERPRISE',
   description: 'Create a new school organization',
 };
 
@@ -35,7 +35,7 @@ export default async function CreateOrganizationPage() {
           <div className="flex h-16 items-center justify-between">
             <div className="flex items-center gap-8">
               <a href="/super-admin" className="text-xl font-bold text-gray-900">
-                SKOLIC ENTERPRISE
+                Scholling System ENTERPRISE
               </a>
               <nav className="flex gap-4">
                 <a

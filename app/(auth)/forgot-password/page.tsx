@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import { ForgotPasswordForm } from './forgot-password-form';
 
 export const metadata: Metadata = {
-  title: 'Forgot Password | SKOLIC ENTERPRISE',
+  title: 'Forgot Password | Scholling System ENTERPRISE',
   description: 'Reset your password',
 };
 

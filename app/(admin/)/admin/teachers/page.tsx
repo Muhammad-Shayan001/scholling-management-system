@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { TeachersPage } from './teachers-page';
 
 export const metadata: Metadata = {
-  title: 'Teachers | SKOLIC ENTERPRISE',
+  title: 'Teachers | Scholling System ENTERPRISE',
   description: 'Manage academic staff and department assignments',
 };
 

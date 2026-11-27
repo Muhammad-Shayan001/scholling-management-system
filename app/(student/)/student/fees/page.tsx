@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { StudentFeesDashboard } from './fees-dashboard';
 
 export const metadata: Metadata = {
-  title: 'My Fees | SKOLIC ENTERPRISE',
+  title: 'My Fees | Scholling System ENTERPRISE',
   description: 'View your invoices and payment history',
 };
 

@@ -1,5 +1,5 @@
 -- ╔══════════════════════════════════════════════════════════════════╗
--- ║   SKOLIC — MASTER FIX SCRIPT                                   ║
+-- ║   Scholling System — MASTER FIX SCRIPT                                   ║
 -- ║   Run this ONCE in Supabase Dashboard → SQL Editor             ║
 -- ║   This fixes: Notifications + institution_type + Realtime      ║
 -- ╚══════════════════════════════════════════════════════════════════╝

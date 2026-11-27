@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { MembersPage } from './members-page';
 
 export const metadata: Metadata = {
-  title: 'Manage Members | SKOLIC ENTERPRISE',
+  title: 'Manage Members | Scholling System ENTERPRISE',
   description: 'Invite and manage organization members',
 };
 

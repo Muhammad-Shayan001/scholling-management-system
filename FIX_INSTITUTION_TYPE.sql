@@ -1,5 +1,5 @@
 -- =====================================================================
--- SKOLIC: ADD institution_type + ALL MISSING COLUMNS TO schools TABLE
+-- Scholling System: ADD institution_type + ALL MISSING COLUMNS TO schools TABLE
 -- Run this ONCE in your Supabase → SQL Editor
 -- =====================================================================
 

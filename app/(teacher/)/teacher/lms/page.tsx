@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { TeacherLMSDashboard } from './lms-dashboard';
 
 export const metadata: Metadata = {
-  title: 'LMS | SKOLIC ENTERPRISE',
+  title: 'LMS | Scholling System ENTERPRISE',
   description: 'Course and content management for teachers',
 };
 

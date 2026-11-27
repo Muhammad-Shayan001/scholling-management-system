@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { FeesPage } from './fees-page';
 
 export const metadata: Metadata = {
-  title: 'Fee Structures | SKOLIC ENTERPRISE',
+  title: 'Fee Structures | Scholling System ENTERPRISE',
   description: 'Define fee categories and amounts for each grade',
 };
 

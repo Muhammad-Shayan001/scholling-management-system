@@ -1,4 +1,4 @@
-# SKOLIC ENTERPRISE V3 - DATABASE PLAN
+# Scholling System ENTERPRISE V3 - DATABASE PLAN
 **Document Version:** 1.0  
 **Date:** September 20, 2026  
 **Status:** Database Schema Design

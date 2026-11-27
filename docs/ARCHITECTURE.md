@@ -1,4 +1,4 @@
-# SKOLIC ENTERPRISE V3 - ARCHITECTURE DOCUMENT
+# Scholling System ENTERPRISE V3 - ARCHITECTURE DOCUMENT
 **Document Version:** 1.0  
 **Date:** September 20, 2026  
 **Status:** Architecture Design
@@ -116,7 +116,7 @@ Additional tables:
 
 ---
 
-## 2. TARGET ARCHITECTURE (SKOLIC V3)
+## 2. TARGET ARCHITECTURE (Scholling System V3)
 
 ### 2.1 Multi-Tenant SaaS Architecture
 
@@ -844,7 +844,7 @@ SMTP_USER=
 SMTP_PASS=
 
 # Platform configuration
-NEXT_PUBLIC_PLATFORM_NAME=SKOLIC
+NEXT_PUBLIC_PLATFORM_NAME=Scholling System
 NEXT_PUBLIC_SUPPORT_EMAIL=
 ```
 
@@ -947,7 +947,7 @@ Application-Level Backups:
 - No subscriptions: Flat pricing
 - Basic finance: Fee status only
 
-### Target Architecture (SKOLIC V3)
+### Target Architecture (Scholling System V3)
 - Multi-tenant: Single installation, multiple organizations
 - Organization-based: True SaaS hierarchy
 - Advanced RLS: Organization + campus + role + resource

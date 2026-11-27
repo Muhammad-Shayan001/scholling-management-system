@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Admin Dashboard | SKOLIC ENTERPRISE',
+  title: 'Admin Dashboard | Scholling System ENTERPRISE',
   description: 'Organization administration dashboard',
 };
 
@@ -68,7 +68,7 @@ export default async function AdminDashboard() {
             <div className="flex">
               <div className="flex flex-shrink-0 items-center">
                 <h1 className="text-xl font-bold text-gray-900">
-                  {organization?.name || 'SKOLIC ENTERPRISE'}
+                  {organization?.name || 'Scholling System ENTERPRISE'}
                 </h1>
               </div>
               <nav className="ml-8 flex space-x-4">

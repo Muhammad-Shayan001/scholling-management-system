@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { AcademicPage } from './academic-page';
 
 export const metadata: Metadata = {
-  title: 'Academic Structure | SKOLIC ENTERPRISE',
+  title: 'Academic Structure | Scholling System ENTERPRISE',
   description: 'Manage classes, sections, and subject assignments',
 };
 

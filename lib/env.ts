@@ -16,7 +16,7 @@ const envSchema = z.object({
   // ─────────────────────────────────────────────────────────────────────────────
   NEXT_PUBLIC_SUPABASE_URL: z.string().url('Invalid Supabase URL'),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1, 'Supabase anon key is required'),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1, 'Supabase service role key is required'),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1, 'Supabase service role key is required').optional(),
 
   // ─────────────────────────────────────────────────────────────────────────────
   // APPLICATION
@@ -36,7 +36,8 @@ const envSchema = z.object({
   // ─────────────────────────────────────────────────────────────────────────────
   // EMAIL PROVIDER
   // ─────────────────────────────────────────────────────────────────────────────
-  EMAIL_PROVIDER: z.enum(['smtp', 'resend']).default('smtp'),
+  // Leave unset to disable email delivery during local development.
+  EMAIL_PROVIDER: z.enum(['smtp', 'resend']).optional(),
 
   // SMTP (if EMAIL_PROVIDER=smtp)
   SMTP_HOST: z.string().optional(),
@@ -85,7 +86,7 @@ const envSchema = z.object({
   DEBUG: z.enum(['true', 'false']).default('false'),
 }).refine(
   (data) => {
-    // If email provider is SMTP, require SMTP credentials
+    // Email delivery is optional; validate credentials only when a provider is selected.
     if (data.EMAIL_PROVIDER === 'smtp') {
       return !!(data.SMTP_HOST && data.SMTP_PORT && data.SMTP_USER && data.SMTP_PASS && data.EMAIL_FROM);
     }

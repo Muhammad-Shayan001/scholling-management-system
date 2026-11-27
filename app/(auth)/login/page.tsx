@@ -4,15 +4,16 @@ import { createClient } from '@/lib/supabase/server';
 import { LoginForm } from './login-form';
 
 export const metadata: Metadata = {
-  title: 'Login | SKOLIC ENTERPRISE',
+  title: 'Login | Scholling System ENTERPRISE',
   description: 'Sign in to your account',
 };
 
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: { redirectedFrom?: string };
+  searchParams: Promise<{ redirectedFrom?: string }>;
 }) {
+  const { redirectedFrom } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -50,10 +51,10 @@ export default async function LoginPage({
             Sign in to your account
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            SKOLIC ENTERPRISE
+            Scholling System ENTERPRISE
           </p>
         </div>
-        <LoginForm redirectTo={searchParams.redirectedFrom} />
+        <LoginForm redirectTo={redirectedFrom} />
       </div>
     </div>
   );

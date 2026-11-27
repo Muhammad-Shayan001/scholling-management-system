@@ -1,5 +1,5 @@
 -- =====================================================================
--- SKOLIC: ENABLE REALTIME + FIX NOTIFICATIONS FULLY
+-- Scholling System: ENABLE REALTIME + FIX NOTIFICATIONS FULLY
 -- Run ALL of this in Supabase Dashboard → SQL Editor
 -- =====================================================================
 

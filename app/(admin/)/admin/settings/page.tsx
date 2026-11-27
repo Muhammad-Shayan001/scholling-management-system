@@ -5,7 +5,7 @@ import { GeneralSettingsForm } from './general-settings-form';
 import { BrandingSettingsForm } from './branding-settings-form';
 
 export const metadata: Metadata = {
-  title: 'Organization Settings | SKOLIC ENTERPRISE',
+  title: 'Organization Settings | Scholling System ENTERPRISE',
   description: 'Manage your school organization settings and branding',
 };
 

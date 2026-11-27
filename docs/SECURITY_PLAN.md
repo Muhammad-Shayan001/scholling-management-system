@@ -1,4 +1,4 @@
-# SKOLIC ENTERPRISE V3 - SECURITY PLAN
+# Scholling System ENTERPRISE V3 - SECURITY PLAN
 **Document Version:** 1.0  
 **Date:** September 20, 2026  
 **Status:** Security Implementation Design

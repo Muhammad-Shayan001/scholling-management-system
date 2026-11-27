@@ -4,7 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { SignupForm } from './signup-form';
 
 export const metadata: Metadata = {
-  title: 'Sign Up | SKOLIC ENTERPRISE',
+  title: 'Sign Up | Scholling System ENTERPRISE',
   description: 'Create your account',
 };
 
@@ -46,7 +46,7 @@ export default async function SignupPage() {
             Create your account
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            SKOLIC ENTERPRISE
+            Scholling System ENTERPRISE
           </p>
         </div>
         <SignupForm />

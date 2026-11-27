@@ -3,7 +3,7 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 
 export const metadata: Metadata = {
-  title: 'Account Pending | SKOLIC ENTERPRISE',
+  title: 'Account Pending | Scholling System ENTERPRISE',
   description: 'Your account is pending approval',
 };
 

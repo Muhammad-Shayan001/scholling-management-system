@@ -153,13 +153,13 @@ export async function sendEmail({ to, subject, text, html }) {
 
     // Send with detailed headers
     const info = await transporter.sendMail({
-      from: `"Skolic - School Management" <${process.env.SMTP_USER}>`,
+      from: `"Scholling System - School Management" <${process.env.SMTP_USER}>`,
       to,
       subject,
       text,
       html: html || text,
       headers: {
-        'X-Mailer': 'Skolic School Management System',
+        'X-Mailer': 'Scholling System School Management System',
         'X-Email-Type': 'Transactional',
       },
     });
