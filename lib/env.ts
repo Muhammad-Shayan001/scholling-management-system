@@ -1,5 +1,10 @@
 import { z } from 'zod';
 
+const optionalSecretKey = z.preprocess(
+  (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+  z.string().trim().min(1).optional()
+);
+
 /**
  * Environment variable schema with Zod validation.
  *
@@ -16,12 +21,16 @@ const envSchema = z.object({
   // ─────────────────────────────────────────────────────────────────────────────
   NEXT_PUBLIC_SUPABASE_URL: z.string().url('Invalid Supabase URL'),
   NEXT_PUBLIC_SUPABASE_ANON_KEY: z.string().min(1, 'Supabase anon key is required'),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1, 'Supabase service role key is required').optional(),
+  SUPABASE_SECRET_KEY: optionalSecretKey,
+  SUPABASE_SERVICE_ROLE_KEY: optionalSecretKey,
 
   // ─────────────────────────────────────────────────────────────────────────────
   // APPLICATION
   // ─────────────────────────────────────────────────────────────────────────────
-  NEXT_PUBLIC_APP_URL: z.string().url('Invalid app URL').default('http://localhost:3000'),
+  NEXT_PUBLIC_APP_URL: z.preprocess(
+    (value) => (typeof value === 'string' && value.trim() === '' ? undefined : value),
+    z.string().url('Invalid app URL').default('http://localhost:3000')
+  ),
   NEXT_PUBLIC_PRODUCT_NAME: z.string().default('School Management Platform'),
   DEFAULT_TIMEZONE: z.string().default('Asia/Karachi'),
   DEFAULT_CURRENCY: z.string().length(3, 'Currency must be 3-letter ISO code').default('PKR'),
@@ -44,7 +53,10 @@ const envSchema = z.object({
   SMTP_PORT: z.string().regex(/^\d+$/, 'SMTP port must be a number').optional(),
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
   EMAIL_FROM: z.string().email('Invalid from email').optional(),
+  SMTP_FROM_EMAIL: z.string().email('Invalid SMTP from email').optional(),
+  SMTP_FROM_NAME: z.string().optional(),
 
   // Resend (if EMAIL_PROVIDER=resend)
   RESEND_API_KEY: z.string().optional(),
@@ -88,7 +100,9 @@ const envSchema = z.object({
   (data) => {
     // Email delivery is optional; validate credentials only when a provider is selected.
     if (data.EMAIL_PROVIDER === 'smtp') {
-      return !!(data.SMTP_HOST && data.SMTP_PORT && data.SMTP_USER && data.SMTP_PASS && data.EMAIL_FROM);
+      const hasPass = !!(data.SMTP_PASS || data.SMTP_PASSWORD);
+      const hasFrom = !!(data.EMAIL_FROM || data.SMTP_FROM_EMAIL);
+      return !!(data.SMTP_HOST && data.SMTP_PORT && data.SMTP_USER && hasPass && hasFrom);
     }
     // If email provider is Resend, require API key
     if (data.EMAIL_PROVIDER === 'resend') {
@@ -124,6 +138,7 @@ function getEnv(): Env {
       // Supabase
       NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+      SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY,
 
       // Application

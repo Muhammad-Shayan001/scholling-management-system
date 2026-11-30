@@ -161,18 +161,17 @@ npm install
    - `anon` public key
    - `service_role` key (⚠️ keep this secret!)
 
-### 4. Run Database Migrations
+### 4. Set Up the Database
 
-In your Supabase Dashboard → SQL Editor, run these migrations **in order**:
+For a fresh Supabase project or one where an earlier setup attempt only partially
+ran, open **SQL Editor**, paste the complete contents of
+[`supabase/SETUP_ALL.sql`](./supabase/SETUP_ALL.sql), and run it once. It creates
+the database schema and security policies used by the application. Do not run
+other standalone SQL setup scripts in addition to this consolidated setup.
 
-```bash
-# Copy the contents of each file and run in SQL Editor:
-1. supabase/migrations/0001_baseline_schema.sql
-2. supabase/migrations/0002_rls_helper_functions.sql
-3. supabase/migrations/0003_rls_policies.sql         # (Phase 1)
-4. supabase/migrations/0004_indexes.sql              # (Phase 1)
-5. supabase/migrations/0005_storage_buckets.sql      # (Phase 1)
-```
+The setup does not delete existing data. If a previous SQL attempt partially
+ran, check the Supabase SQL Editor error details before retrying; existing
+tables with a different schema may need a project-specific migration.
 
 ### 5. Configure Environment Variables
 

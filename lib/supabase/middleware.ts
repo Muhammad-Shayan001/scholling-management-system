@@ -50,38 +50,60 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const pathname = request.nextUrl.pathname;
+
   // If user is not authenticated and trying to access protected routes, redirect to login
   if (
     !user &&
-    !request.nextUrl.pathname.startsWith('/login') &&
-    !request.nextUrl.pathname.startsWith('/signup') &&
-    !request.nextUrl.pathname.startsWith('/forgot-password') &&
-    !request.nextUrl.pathname.startsWith('/reset-password') &&
-    !request.nextUrl.pathname.startsWith('/auth') &&
-    !request.nextUrl.pathname.startsWith('/_next') &&
-    !request.nextUrl.pathname.startsWith('/api') &&
-    request.nextUrl.pathname !== '/'
+    !pathname.startsWith('/login') &&
+    !pathname.startsWith('/signup') &&
+    !pathname.startsWith('/register') &&
+    !pathname.startsWith('/activate') &&
+    !pathname.startsWith('/forgot-password') &&
+    !pathname.startsWith('/reset-password') &&
+    !pathname.startsWith('/auth') &&
+    !pathname.startsWith('/_next') &&
+    !pathname.startsWith('/api') &&
+    pathname !== '/'
   ) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';
-    url.searchParams.set('redirectedFrom', request.nextUrl.pathname);
+    url.searchParams.set('redirectedFrom', pathname);
     return NextResponse.redirect(url);
   }
 
   // If user is authenticated and trying to access auth pages, redirect to appropriate dashboard
   if (
     user &&
-    (request.nextUrl.pathname.startsWith('/login') ||
-      request.nextUrl.pathname.startsWith('/signup'))
+    (pathname.startsWith('/login') ||
+      pathname.startsWith('/signup') ||
+      pathname.startsWith('/register'))
   ) {
-    // Get user profile to determine role
+    // Get user profile to determine role & organization
     const { data: profile } = await supabase
       .from('profiles')
-      .select('role')
+      .select('role, organization_id')
       .eq('id', user.id)
       .single();
 
     const url = request.nextUrl.clone();
+
+    if (profile?.role === 'admin' && profile.organization_id) {
+      const { data: org } = await supabase
+        .from('organizations')
+        .select('subscription_status, status')
+        .eq('id', profile.organization_id)
+        .single();
+      const subStatus = org?.subscription_status || org?.status || 'pending_payment';
+      if (['active', 'expiring_soon', 'lifetime'].includes(subStatus)) {
+        url.pathname = '/admin';
+      } else if (subStatus === 'expired' || subStatus === 'suspended') {
+        url.pathname = '/admin/billing';
+      } else {
+        url.pathname = '/subscription';
+      }
+      return NextResponse.redirect(url);
+    }
 
     // Redirect based on role
     switch (profile?.role) {
@@ -89,7 +111,7 @@ export async function updateSession(request: NextRequest) {
         url.pathname = '/super-admin';
         break;
       case 'admin':
-        url.pathname = '/admin';
+        url.pathname = '/subscription';
         break;
       case 'teacher':
         url.pathname = '/teacher';
@@ -105,6 +127,56 @@ export async function updateSession(request: NextRequest) {
     }
 
     return NextResponse.redirect(url);
+  }
+
+  // Enforce SaaS Subscription Gating on Protected Dashboards
+  if (
+    user &&
+    (pathname.startsWith('/admin') ||
+      pathname.startsWith('/teacher') ||
+      pathname.startsWith('/student') ||
+      pathname.startsWith('/guardian'))
+  ) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('role, organization_id')
+      .eq('id', user.id)
+      .single();
+
+    if (profile?.role === 'super_admin') {
+      return supabaseResponse;
+    }
+
+    if (profile?.organization_id) {
+      const { data: org } = await supabase
+        .from('organizations')
+        .select('subscription_status, status')
+        .eq('id', profile.organization_id)
+        .single();
+
+      const subStatus = org?.subscription_status || org?.status || 'pending_payment';
+      const isAllowed = ['active', 'expiring_soon', 'lifetime'].includes(subStatus);
+
+      if (!isAllowed) {
+        if (profile.role === 'admin') {
+          // Allow admin to access /admin/billing when expired/suspended
+          if (pathname.startsWith('/admin/billing')) {
+            return supabaseResponse;
+          }
+          const url = request.nextUrl.clone();
+          url.pathname =
+            subStatus === 'expired' || subStatus === 'suspended'
+              ? '/admin/billing'
+              : '/subscription';
+          return NextResponse.redirect(url);
+        } else {
+          // Non-admin users of an inactive/expired school
+          const url = request.nextUrl.clone();
+          url.pathname = '/pending';
+          return NextResponse.redirect(url);
+        }
+      }
+    }
   }
 
   // IMPORTANT: You *must* return the supabaseResponse object as it is.

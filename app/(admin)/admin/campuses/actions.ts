@@ -3,6 +3,7 @@
 import { createClient } from '@/lib/supabase/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
+import { checkResourceCreationAllowed } from '@/lib/saas/server';
 
 interface CreateCampusInput {
   name: string;
@@ -31,6 +32,11 @@ export async function createCampus(input: CreateCampusInput) {
 
   if (profile?.role !== 'admin' || !profile.organization_id) {
     return { error: 'Unauthorized' };
+  }
+
+  const resourceCheck = await checkResourceCreationAllowed(profile.organization_id, 'campuses');
+  if (!resourceCheck.allowed) {
+    return { error: resourceCheck.reason };
   }
 
   const adminClient = createAdminClient();
@@ -93,6 +99,11 @@ export async function updateCampus(campusId: string, input: CreateCampusInput) {
     return { error: 'Unauthorized' };
   }
 
+  const resourceCheck = await checkResourceCreationAllowed(profile.organization_id, 'campuses');
+  if (!resourceCheck.allowed) {
+    return { error: resourceCheck.reason };
+  }
+
   const adminClient = createAdminClient();
 
   try {
@@ -149,6 +160,11 @@ export async function deleteCampus(campusId: string) {
 
   if (profile?.role !== 'admin' || !profile.organization_id) {
     return { error: 'Unauthorized' };
+  }
+
+  const resourceCheck = await checkResourceCreationAllowed(profile.organization_id, 'campuses');
+  if (!resourceCheck.allowed) {
+    return { error: resourceCheck.reason };
   }
 
   const adminClient = createAdminClient();

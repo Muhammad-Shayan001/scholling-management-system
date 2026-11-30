@@ -32,8 +32,8 @@ export async function setUserOrganizationClaims(
 ) {
   const adminClient = createAdminClient();
 
-  const { error } = await adminClient.auth.admin.updateUser(userId, {
-    data: {
+  const { error } = await adminClient.auth.admin.updateUserById(userId, {
+    user_metadata: {
       organization_id: organizationId,
       role: role,
       campus_ids: campusIds,
@@ -58,7 +58,7 @@ export async function setUserOrganizationClaims(
  * @returns Object with organizationId, role, and campusIds, or null if not set
  */
 export async function getUserOrganizationClaims() {
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const {
     data: { user },
@@ -68,19 +68,23 @@ export async function getUserOrganizationClaims() {
     return { organizationId: null, role: null, campusIds: [] };
   }
 
-  // Read custom claims from JWT token attributes
-  const orgId = await supabase.rpc("current_organization_id").then((r: any) => r[0]?.current_organization_id).catch(() => null);
-  const userRole = await supabase.rpc("user_role").then((r: any) => r[0]?.user_role).catch(() => null);
-
-  // Read campus_ids from JWT token attributes
+  // Read custom claims from JWT token attributes or helper RPCs
+  let orgId: string | null = null;
+  let userRole: string | null = null;
   let campusIds: string[] = [];
+
   try {
-    const { data } = await supabase.rpc("user_organizations").then((r: any) => r);
-    // Note: user_organizations returns org IDs, not campus IDs
-    // campus_ids are stored in JWT custom claims
-    campusIds = []; // Will be populated if claims are set
+    const { data: orgData } = await supabase.rpc("current_organization_id");
+    orgId = (orgData as any)?.[0]?.current_organization_id || (orgData as any) || null;
   } catch {
-    // RPC not available or no claims set
+    orgId = null;
+  }
+
+  try {
+    const { data: roleData } = await supabase.rpc("user_role");
+    userRole = (roleData as any)?.[0]?.user_role || (roleData as any) || null;
+  } catch {
+    userRole = null;
   }
 
   return {
@@ -107,7 +111,7 @@ export async function setupUserOrganizationContext(
   await setUserOrganizationClaims(userId, organizationId, role);
 
   // Also create/update the profile with the organization_id
-  const supabase = createClient();
+  const supabase = await createClient();
 
   const {
     data: { user },

@@ -3,6 +3,8 @@
 **Generated:** Verification & Fix Pass
 **Status:** Checklist rebuilt from Architecture.md, SecurityPlan.md, ImplementationRoadmap.md, and codebase analysis
 
+> Database installation is consolidated in `supabase/SETUP_ALL.sql`. Migration filenames mentioned below are historical source references; run the consolidated file, not a sequence of separate migrations.
+
 ---
 
 ## Environment and Configuration

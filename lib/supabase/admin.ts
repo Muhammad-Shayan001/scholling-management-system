@@ -2,7 +2,7 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { env } from '@/lib/env';
 
 /**
- * Supabase Admin Client with service role key.
+ * Supabase Admin Client with a server-side secret or legacy service-role key.
  *
  * ⚠️ WARNING: This client bypasses Row Level Security (RLS) policies!
  *
@@ -22,9 +22,18 @@ import { env } from '@/lib/env';
  * @returns Supabase client with service role access
  */
 export function createAdminClient() {
+  const adminKey =
+    env.SUPABASE_SECRET_KEY ||
+    env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_SECRET_KEY ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!adminKey) {
+    throw new Error('SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY is required on the server');
+  }
+
   return createSupabaseClient(
     env.NEXT_PUBLIC_SUPABASE_URL,
-    env.SUPABASE_SERVICE_ROLE_KEY,
+    adminKey,
     {
       auth: {
         autoRefreshToken: false,
