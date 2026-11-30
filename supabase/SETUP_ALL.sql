@@ -4761,3 +4761,6 @@ CREATE POLICY "teachers_manage_course_modules" ON public.course_modules
     );
 
 COMMIT;
+
+-- Ensure PostgREST sees tables created by this setup immediately.
+NOTIFY pgrst, 'reload schema';

@@ -54,6 +54,17 @@ ALTER TABLE public.profiles
 ALTER TABLE public.profiles
     ALTER COLUMN organization_id DROP NOT NULL;
 
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+
+GRANT SELECT ON TABLE public.profiles TO authenticated;
+
+DROP POLICY IF EXISTS "profiles_read_own_auth_user" ON public.profiles;
+CREATE POLICY "profiles_read_own_auth_user"
+ON public.profiles
+FOR SELECT
+TO authenticated
+USING (id = auth.uid());
+
 UPDATE public.profiles AS profile
 SET email = auth_user.email
 FROM auth.users AS auth_user
@@ -138,3 +149,13 @@ END;
 $$;
 
 COMMIT;
+
+SELECT
+    auth_user.email,
+    profile.role::TEXT AS role,
+    profile.organization_id,
+    profile.status::TEXT AS status,
+    profile.is_active
+FROM auth.users AS auth_user
+JOIN public.profiles AS profile ON profile.id = auth_user.id
+WHERE lower(auth_user.email) = lower('shayan.javed091@gmail.com');

@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
+import { env } from '@/lib/env';
 
 export const metadata: Metadata = {
   title: 'Account Pending | Scholling System ENTERPRISE',
@@ -31,6 +32,8 @@ export default async function PendingPage() {
     redirect('/super-admin');
   }
 
+  const projectHost = new URL(env.NEXT_PUBLIC_SUPABASE_URL).host;
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-gray-50 px-4 py-12 sm:px-6 lg:px-8">
       <div className="w-full max-w-md space-y-8 text-center">
@@ -45,6 +48,12 @@ export default async function PendingPage() {
           </p>
           <div className="mt-6">
             <p className="text-sm text-gray-500">Logged in as: {user.email}</p>
+            <p className="mt-2 text-sm text-gray-500">
+              Current profile role: {profile?.role ?? 'not found'}
+            </p>
+            <p className="mt-1 text-sm text-gray-500">
+              Connected Supabase project: {projectHost}
+            </p>
           </div>
           <div className="mt-6">
             <form action="/api/auth/logout" method="POST">

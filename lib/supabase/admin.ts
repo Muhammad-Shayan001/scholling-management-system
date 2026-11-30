@@ -28,7 +28,9 @@ export function createAdminClient() {
     process.env.SUPABASE_SECRET_KEY ||
     process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!adminKey) {
-    throw new Error('SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY is required on the server');
+    throw new Error(
+      'Super Admin server actions require SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) from the same Supabase project. Set it in .env.local without a NEXT_PUBLIC_ prefix, then restart Next.js.'
+    );
   }
 
   return createSupabaseClient(
