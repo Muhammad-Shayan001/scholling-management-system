@@ -338,6 +338,11 @@ CREATE TABLE IF NOT EXISTS public.classes (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE public.classes
+    ADD COLUMN IF NOT EXISTS class_teacher_id UUID REFERENCES public.profiles(id) ON DELETE SET NULL,
+    ADD COLUMN IF NOT EXISTS academic_year TEXT,
+    ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
 CREATE INDEX IF NOT EXISTS idx_classes_org ON public.classes(organization_id);
 CREATE INDEX IF NOT EXISTS idx_classes_campus ON public.classes(campus_id);
 
@@ -543,6 +548,12 @@ CREATE TABLE IF NOT EXISTS public.attendance (
     notes TEXT,
     UNIQUE(student_id, date)
 );
+
+ALTER TABLE public.attendance
+    ADD COLUMN IF NOT EXISTS marked_by UUID REFERENCES public.profiles(id),
+    ADD COLUMN IF NOT EXISTS marked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    ADD COLUMN IF NOT EXISTS method TEXT NOT NULL DEFAULT 'manual',
+    ADD COLUMN IF NOT EXISTS notes TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_attendance_org ON public.attendance(organization_id);
 CREATE INDEX IF NOT EXISTS idx_attendance_student_date ON public.attendance(student_id, date);
@@ -4609,24 +4620,79 @@ CREATE TABLE IF NOT EXISTS public.courses (
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+ALTER TABLE public.courses
+    ADD COLUMN IF NOT EXISTS teacher_id UUID REFERENCES public.profiles(id) ON DELETE CASCADE,
+    ADD COLUMN IF NOT EXISTS name TEXT,
+    ADD COLUMN IF NOT EXISTS description TEXT,
+    ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT now();
+
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'courses'
+          AND column_name = 'title'
+    ) THEN
+        EXECUTE 'UPDATE public.courses SET name = title WHERE name IS NULL AND title IS NOT NULL';
+    END IF;
+END;
+$$;
+
 CREATE INDEX IF NOT EXISTS idx_courses_org ON public.courses (organization_id);
 CREATE INDEX IF NOT EXISTS idx_courses_teacher ON public.courses (teacher_id);
 
-CREATE TABLE IF NOT EXISTS public.course_modules (
-    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    course_id UUID NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
-    title TEXT NOT NULL,
-    content TEXT,
-    sort_order INTEGER NOT NULL DEFAULT 0,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
-);
+DO $$
+DECLARE
+    course_id_type TEXT;
+BEGIN
+    SELECT format_type(a.atttypid, a.atttypmod)
+    INTO course_id_type
+    FROM pg_attribute AS a
+    WHERE a.attrelid = 'public.courses'::regclass
+      AND a.attname = 'id'
+      AND a.attnum > 0
+      AND NOT a.attisdropped;
+
+    IF course_id_type IS NULL THEN
+        RAISE EXCEPTION 'Unable to determine public.courses.id type.';
+    END IF;
+
+    IF to_regclass('public.course_modules') IS NULL THEN
+        EXECUTE format(
+            'CREATE TABLE public.course_modules (
+                id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                course_id %s NOT NULL REFERENCES public.courses(id) ON DELETE CASCADE,
+                title TEXT NOT NULL,
+                content TEXT,
+                sort_order INTEGER NOT NULL DEFAULT 0,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+                updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+            )',
+            course_id_type
+        );
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'assignments'
+          AND column_name = 'course_id'
+    ) THEN
+        EXECUTE format(
+            'ALTER TABLE public.assignments
+             ADD COLUMN course_id %s REFERENCES public.courses(id) ON DELETE SET NULL',
+            course_id_type
+        );
+    END IF;
+END;
+$$;
 
 CREATE INDEX IF NOT EXISTS idx_course_modules_course_order
     ON public.course_modules (course_id, sort_order);
 
-ALTER TABLE public.assignments
-    ADD COLUMN IF NOT EXISTS course_id UUID REFERENCES public.courses(id) ON DELETE SET NULL;
 ALTER TABLE public.assignments ALTER COLUMN class_id DROP NOT NULL;
 ALTER TABLE public.assignments ALTER COLUMN subject_id DROP NOT NULL;
 
@@ -4764,3 +4830,13 @@ COMMIT;
 
 -- Ensure PostgREST sees tables created by this setup immediately.
 NOTIFY pgrst, 'reload schema';
+
+-- Confirm the core SaaS signup tables were committed.
+SELECT
+    to_regclass('public.organizations') AS organizations,
+    to_regclass('public.organization_members') AS organization_members,
+    to_regclass('public.campuses') AS campuses,
+    to_regclass('public.subscription_plans') AS subscription_plans,
+    to_regclass('public.subscriptions') AS subscriptions,
+    to_regclass('public.payment_methods') AS payment_methods,
+    to_regclass('public.subscription_payments') AS subscription_payments;
